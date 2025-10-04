@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduPlay - Learn with Gyan Mitra!</title>
+    
+    <!-- AR.js and A-Frame -->
+    <script src="https://aframe.io/releases/1.4.0/aframe.min.js"></script>
+    <script src="https://raw.githack.com/AR-js-org/AR.js/master/aframe/build/aframe-ar-nft.js"></script>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="styles.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+</head>
+<body class="font-inter bg-gradient-to-br from-purple-100 to-pink-100 min-h-screen">
+    <!-- Language Toggle -->
+    <div class="fixed top-4 right-4 z-50">
+        <button id="languageToggle" class="bg-white rounded-full p-3 shadow-lg hover:shadow-xl transition-all duration-300 flex items-center gap-2 min-w-[80px]">
+            <span id="currentLang" class="text-lg">🇬🇧</span>
+            <span id="currentLangText" class="text-sm font-semibold">EN</span>
+            <i data-lucide="globe" class="w-4 h-4"></i>
+        </button>
+    </div>
+
+    <!-- Language Selection Modal -->
+    <div id="languageModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-2xl p-8 max-w-md w-full mx-4 shadow-2xl">
+            <div class="text-center mb-6">
+                <h3 class="text-2xl font-bold text-purple-800 mb-2">
+                    <span data-en="Choose Language">भाषा चुनें</span>
+                </h3>
+                <p class="text-gray-600">
+                    <span data-en="Select your preferred language">अपनी पसंदीदा भाषा चुनें</span>
+                </p>
+            </div>
+            
+            <div class="space-y-4">
+                <button id="selectEnglish" class="w-full p-4 border-2 border-purple-500 rounded-xl bg-purple-50 hover:bg-purple-100 transition-all duration-300 flex items-center gap-4">
+                    <span class="text-2xl">🇬🇧</span>
+                    <div class="text-left">
+                        <div class="font-semibold text-lg text-purple-800">English (Recommended)</div>
+                        <div class="text-sm text-purple-600">Continue in English</div>
+                    </div>
+                </button>
+                
+                <button id="selectHindi" class="w-full p-4 border-2 border-gray-200 rounded-xl hover:border-purple-500 hover:bg-purple-50 transition-all duration-300 flex items-center gap-4">
+                    <span class="text-2xl">🇮🇳</span>
+                    <div class="text-left">
+                        <div class="font-semibold text-lg">हिंदी</div>
+                        <div class="text-sm text-gray-600">हिंदी में जारी रखें</div>
+                    </div>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Animated Characters -->
+    <div id="characterContainer" class="fixed bottom-4 right-4 z-40">
+        <!-- Doraemon Storyteller -->
+        <div id="doraemonCharacter" class="character hidden">
+            <div class="character-body">
+                <div class="doraemon-face">
+                    <div class="doraemon-eyes">
+                        <div class="eye left-eye"></div>
+                        <div class="eye right-eye"></div>
+                    </div>
+                    <div class="doraemon-nose"></div>
+                    <div class="doraemon-mouth"></div>
+                    <div class="doraemon-whiskers">
+                        <div class="whisker left-whisker-1"></div>
+                        <div class="whisker left-whisker-2"></div>
+                        <div class="whisker right-whisker-1"></div>
+                        <div class="whisker right-whisker-2"></div>
+                    </div>
+                </div>
+                <div class="doraemon-bell"></div>
+                <div class="doraemon-arms">
+                    <div class="arm left-arm"></div>
+                    <div class="arm right-arm"></div>
+                </div>
+            </div>
+            <div class="character-speech-bubble" id="doraemonSpeech">
+                <span data-en="Hello! I'm Doraemon! Let me tell you amazing stories!">नमस्ते! मैं डोरेमॉन हूं! मैं आपको अद्भुत कहानियां सुनाता हूं!</span>
+            </div>
+        </div>
+
+        <!-- Hattori Game Guide -->
+        <div id="hattoriCharacter" class="character hidden">
+            <div class="character-body">
+                <div class="hattori-face">
+                    <div class="hattori-eyes">
+                        <div class="eye left-eye"></div>
+                        <div class="eye right-eye"></div>
+                    </div>
+                    <div class="hattori-nose"></div>
+                    <div class="hattori-mouth"></div>
+                    <div class="hattori-hair"></div>
+                </div>
+                <div class="hattori-body"></div>
+                <div class="hattori-arms">
+                    <div class="arm left-arm"></div>
+                    <div class="arm right-arm"></div>
+                </div>
+            </div>
+            <div class="character-speech-bubble" id="hattoriSpeech">
+                <span data-en="Hi! I'm Hattori! I'll guide you through fun games!">नमस्ते! मैं हट्टोरी हूं! मैं आपको मजेदार खेलों के माध्यम से मार्गदर्शन करूंगा!</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <div id="app" class="min-h-screen">
+        <!-- Home Screen -->
+        <div id="homeScreen" class="container mx-auto px-4 py-8">
+            <!-- Header -->
+            <header class="text-center mb-8">
+                <h1 class="text-4xl md:text-6xl font-bold text-purple-800 mb-4">
+                    <span data-en="EduPlay AR Storyteller">EduPlay </span>
+                </h1>
+                <p class="text-lg md:text-xl text-gray-600 mb-6">
+                    <span data-en="Learn with Gyan Mitra in Augmented Reality!">ग्यान मित्र के साथ आगमेंटेड रियलिटी में सीखें!</span>
+                </p>
+            </header>
+
+            <!-- Character Introduction -->
+            <div class="bg-white rounded-3xl p-8 mb-8 shadow-xl">
+                <div class="text-center">
+                    <div class="w-32 h-32 mx-auto mb-6 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-full flex items-center justify-center text-6xl">
+                        🧚‍♀️
+                    </div>
+                    <h2 class="text-2xl font-bold text-gray-800 mb-4">
+                        <span data-en="Meet Gyan Mitra!">ग्यान मित्र से मिलें!</span>
+                    </h2>
+                    <p class="text-gray-600 mb-6">
+                        <span data-en="Your friendly learning companion who will guide you through amazing stories and adventures!">आपका मित्र सीखने वाला साथी जो आपको अद्भुत कहानियों और रोमांच के माध्यम से मार्गदर्शन करेगा!</span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="space-y-4">
+                <button id="startAR" class="w-full bg-gradient-to-r from-purple-600 to-pink-600 text-white text-xl font-semibold py-6 px-8 rounded-2xl shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300 flex items-center justify-center gap-3">
+                    <i data-lucide="camera" class="w-6 h-6"></i>
+                    <span data-en="Start AR Adventure">AR रोमांच शुरू करें</span>
+                </button>
+                
+                <button id="viewStories" class="w-full bg-gradient-to-r from-blue-600 to-cyan-600 text-white text-xl font-semibold py-6 px-8 rounded-2xl shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300 flex items-center justify-center gap-3">
+                    <i data-lucide="book-open" class="w-6 h-6"></i>
+                    <span data-en="Browse Stories">कहानियां देखें</span>
+                </button>
+                
+                <button id="playGames" class="w-full bg-gradient-to-r from-orange-600 to-red-600 text-white text-xl font-semibold py-6 px-8 rounded-2xl shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300 flex items-center justify-center gap-3">
+                    <i data-lucide="gamepad-2" class="w-6 h-6"></i>
+                    <span data-en="Play Games">खेल खेलें</span>
+                </button>
+                
+                <button id="viewProgress" class="w-full bg-gradient-to-r from-green-600 to-emerald-600 text-white text-xl font-semibold py-6 px-8 rounded-2xl shadow-lg hover:shadow-xl transform hover:scale-105 transition-all duration-300 flex items-center justify-center gap-3">
+                    <i data-lucide="trophy" class="w-6 h-6"></i>
+                    <span data-en="My Progress">मेरी प्रगति</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- AR Scene -->
+        <div id="arScreen" class="hidden">
+            <a-scene embedded arjs="sourceType: webcam; debugUIEnabled: false;">
+                <!-- AR Marker -->
+                <a-marker preset="hiro">
+                    <!-- Story Guide Character -->
+                    <a-entity id="storyGuide" position="0 0 0">
+                        <!-- Character Body -->
+                        <a-sphere position="0 0.5 0" radius="0.3" color="#FFD700" animation="property: rotation; to: 0 360 0; loop: true; dur: 10000"></a-sphere>
+                        <!-- Character Eyes -->
+                        <a-sphere position="-0.1 0.6 0.25" radius="0.05" color="#000"></a-sphere>
+                        <a-sphere position="0.1 0.6 0.25" radius="0.05" color="#000"></a-sphere>
+                        <!-- Character Smile -->
+                        <a-cylinder position="0 0.4 0.25" radius="0.15" height="0.02" color="#000" rotation="0 0 0"></a-cylinder>
+                    </a-entity>
+                </a-marker>
+                
+                <!-- Camera -->
+                <a-entity camera></a-entity>
+            </a-scene>
+            
+            <!-- AR Controls -->
+            <div class="fixed bottom-8 left-1/2 transform -translate-x-1/2 z-50">
+                <div class="bg-white rounded-2xl p-4 shadow-xl flex gap-4">
+                    <button id="backToHome" class="bg-gray-500 text-white px-6 py-3 rounded-xl font-semibold flex items-center gap-2">
+                        <i data-lucide="home" class="w-5 h-5"></i>
+                        <span data-en="Home">घर</span>
+                    </button>
+                    <button id="startStory" class="bg-purple-600 text-white px-6 py-3 rounded-xl font-semibold flex items-center gap-2">
+                        <i data-lucide="play" class="w-5 h-5"></i>
+                        <span data-en="Start Story">कहानी शुरू करें</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stories Library -->
+        <div id="storiesScreen" class="hidden container mx-auto px-4 py-8">
+            <div class="flex items-center justify-between mb-8">
+                <h2 class="text-3xl font-bold text-purple-800">
+                    <span data-en="Story Library">कहानी पुस्तकालय</span>
+                </h2>
+                <button id="backFromStories" class="bg-gray-500 text-white px-6 py-3 rounded-xl font-semibold flex items-center gap-2">
+                    <i data-lucide="arrow-left" class="w-5 h-5"></i>
+                    <span data-en="Back">वापस</span>
+                </button>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Story Cards will be dynamically generated -->
+            </div>
+        </div>
+
+        <!-- Games Library -->
+        <div id="gamesScreen" class="hidden container mx-auto px-4 py-8">
+            <div class="flex items-center justify-between mb-8">
+                <h2 class="text-3xl font-bold text-purple-800">
+                    <span data-en="Educational Games">शैक्षिक खेल</span>
+                </h2>
+                <button id="backFromGames" class="bg-gray-500 text-white px-6 py-3 rounded-xl font-semibold flex items-center gap-2">
+                    <i data-lucide="arrow-left" class="w-5 h-5"></i>
+                    <span data-en="Back">वापस</span>
+                </button>
+            </div>
+            
+            <!-- Game Categories -->
+            <div class="mb-8">
+                <div class="flex flex-wrap gap-4 justify-center">
+                    <button class="game-category-btn active" data-category="all">
+                        <span data-en="All Games">सभी खेल</span>
+                    </button>
+                    <button class="game-category-btn" data-category="arcade">
+                        <span data-en="Arcade">आर्केड</span>
+                    </button>
+                    <button class="game-category-btn" data-category="action">
+                        <span data-en="Action">एक्शन</span>
+                    </button>
+                    <button class="game-category-btn" data-category="puzzle">
+                        <span data-en="Puzzle">पहेली</span>
+                    </button>
+                    <button class="game-category-btn" data-category="educational">
+                        <span data-en="Educational">शैक्षिक</span>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="gamesGrid">
+                <!-- Game Cards will be dynamically generated -->
+            </div>
+        </div>
+
+        <!-- Progress Dashboard -->
+        <div id="progressScreen" class="hidden container mx-auto px-4 py-8">
+            <div class="flex items-center justify-between mb-8">
+                <h2 class="text-3xl font-bold text-purple-800">
+                    <span data-en="My Learning Progress">मेरी सीखने की प्रगति</span>
+                </h2>
+                <div class="flex gap-4">
+                    <button id="parentView" class="bg-blue-600 text-white px-6 py-3 rounded-xl font-semibold flex items-center gap-2">
+                        <i data-lucide="users" class="w-5 h-5"></i>
+                        <span data-en="Parent View">अभिभावक दृश्य</span>
+                    </button>
+                    <button id="backFromProgress" class="bg-gray-500 text-white px-6 py-3 rounded-xl font-semibold flex items-center gap-2">
+                        <i data-lucide="arrow-left" class="w-5 h-5"></i>
+                        <span data-en="Back">वापस</span>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Progress Stats -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <div class="bg-white rounded-2xl p-6 shadow-lg text-center">
+                    <div class="text-3xl font-bold text-purple-600 mb-2" id="storiesCompleted">0</div>
+                    <div class="text-gray-600">
+                        <span data-en="Stories Completed">कहानियां पूरी कीं</span>
+                    </div>
+                </div>
+                <div class="bg-white rounded-2xl p-6 shadow-lg text-center">
+                    <div class="text-3xl font-bold text-green-600 mb-2" id="quizzesPassed">0</div>
+                    <div class="text-gray-600">
+                        <span data-en="Quizzes Passed">क्विज़ पास किए</span>
+                    </div>
+                </div>
+                <div class="bg-white rounded-2xl p-6 shadow-lg text-center">
+                    <div class="text-3xl font-bold text-yellow-600 mb-2" id="badgesEarned">0</div>
+                    <div class="text-gray-600">
+                        <span data-en="Badges Earned">बैज अर्जित किए</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Learning Journey -->
+            <div class="bg-white rounded-2xl p-6 shadow-lg mb-8">
+                <h3 class="text-xl font-bold text-gray-800 mb-4">
+                    <span data-en="Learning Journey">सीखने की यात्रा</span>
+                </h3>
+                <div class="space-y-4">
+                    <div class="flex items-center gap-4 p-4 bg-gradient-to-r from-purple-50 to-pink-50 rounded-xl">
+                        <div class="text-2xl">📚</div>
+                        <div class="flex-1">
+                            <div class="font-semibold text-gray-800">
+                                <span data-en="Water Cycle Adventure">जल चक्र का रोमांच</span>
+                            </div>
+                            <div class="text-sm text-gray-600">
+                                <span data-en="Completed on">पूर्ण हुआ</span> <span id="waterCycleDate">-</span>
+                            </div>
+                        </div>
+                        <div class="text-green-600 font-bold">✓</div>
+                    </div>
+                    <div class="flex items-center gap-4 p-4 bg-gray-50 rounded-xl">
+                        <div class="text-2xl">🔢</div>
+                        <div class="flex-1">
+                            <div class="font-semibold text-gray-800">
+                                <span data-en="History of Numbers">संख्याओं का इतिहास</span>
+                            </div>
+                            <div class="text-sm text-gray-600">
+                                <span data-en="Not started yet">अभी तक शुरू नहीं हुआ</span>
+                            </div>
+                        </div>
+                        <div class="text-gray-400 font-bold">○</div>
+                    </div>
+                    <div class="flex items-center gap-4 p-4 bg-gray-50 rounded-xl">
+                        <div class="text-2xl">🪐</div>
+                        <div class="flex-1">
+                            <div class="font-semibold text-gray-800">
+                                <span data-en="Our Solar System">हमारा सौर मंडल</span>
+                            </div>
+                            <div class="text-sm text-gray-600">
+                                <span data-en="Not started yet">अभी तक शुरू नहीं हुआ</span>
+                            </div>
+                        </div>
+                        <div class="text-gray-400 font-bold">○</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Recent Achievements -->
+            <div class="bg-white rounded-2xl p-6 shadow-lg">
+                <h3 class="text-xl font-bold text-gray-800 mb-4">
+                    <span data-en="Recent Achievements">हाल की उपलब्धियां</span>
+                </h3>
+                <div id="achievementsList" class="space-y-3">
+                    <div class="text-gray-500 text-center py-4">
+                        <span data-en="No achievements yet. Start learning to earn badges!">अभी तक कोई उपलब्धि नहीं। बैज अर्जित करने के लिए सीखना शुरू करें!</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Parent Dashboard -->
+        <div id="parentScreen" class="hidden container mx-auto px-4 py-8">
+            <div class="flex items-center justify-between mb-8">
+                <h2 class="text-3xl font-bold text-purple-800">
+                    <span data-en="Parent Dashboard">अभिभावक डैशबोर्ड</span>
+                </h2>
+                <button id="backFromParent" class="bg-gray-500 text-white px-6 py-3 rounded-xl font-semibold flex items-center gap-2">
+                    <i data-lucide="arrow-left" class="w-5 h-5"></i>
+                    <span data-en="Back to Progress">प्रगति पर वापस</span>
+                </button>
+            </div>
+            
+            <!-- Child's Learning Summary -->
+            <div class="bg-white rounded-2xl p-6 shadow-lg mb-8">
+                <h3 class="text-xl font-bold text-gray-800 mb-4">
+                    <span data-en="Your Child's Learning Summary">आपके बच्चे की सीखने की सारांश</span>
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <h4 class="font-semibold text-gray-700 mb-2">
+                            <span data-en="Time Spent Learning">सीखने में लगा समय</span>
+                        </h4>
+                        <p class="text-2xl font-bold text-purple-600" id="timeSpent">15 minutes</p>
+                    </div>
+                    <div>
+                        <h4 class="font-semibold text-gray-700 mb-2">
+                            <span data-en="Favorite Subject">पसंदीदा विषय</span>
+                        </h4>
+                        <p class="text-2xl font-bold text-green-600">
+                            <span data-en="Science">विज्ञान</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Detailed Progress -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                <div class="bg-white rounded-2xl p-6 shadow-lg">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4">
+                        <span data-en="Quiz Performance">क्विज़ प्रदर्शन</span>
+                    </h3>
+                    <div class="space-y-3">
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-600">
+                                <span data-en="Average Score">औसत स्कोर</span>
+                            </span>
+                            <span class="font-bold text-green-600">85%</span>
+                        </div>
+                        <div class="flex justify-between items-center">
+                            <span class="text-gray-600">
+                                <span data-en="Total Quizzes">कुल क्विज़</span>
+                            </span>
+                            <span class="font-bold text-purple-600" id="parentQuizzesPassed">0</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-2xl p-6 shadow-lg">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4">
+                        <span data-en="Learning Streak">सीखने की लगातारता</span>
+                    </h3>
+                    <div class="text-center">
+                        <div class="text-3xl font-bold text-yellow-600 mb-2">3</div>
+                        <div class="text-gray-600">
+                            <span data-en="Days in a row">दिन लगातार</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Recommendations -->
+            <div class="bg-white rounded-2xl p-6 shadow-lg">
+                <h3 class="text-xl font-bold text-gray-800 mb-4">
+                    <span data-en="Learning Recommendations">सीखने की सिफारिशें</span>
+                </h3>
+                <div class="space-y-3">
+                    <div class="flex items-start gap-3 p-4 bg-blue-50 rounded-xl">
+                        <div class="text-2xl">💡</div>
+                        <div>
+                            <div class="font-semibold text-gray-800 mb-1">
+                                <span data-en="Encourage More Practice">अधिक अभ्यास के लिए प्रोत्साहित करें</span>
+                            </div>
+                            <div class="text-sm text-gray-600">
+                                <span data-en="Your child is doing great! Try the memory games to strengthen their learning.">आपका बच्चा बहुत अच्छा कर रहा है! उनकी सीखने को मजबूत बनाने के लिए मेमोरी गेम्स आजमाएं।</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3 p-4 bg-green-50 rounded-xl">
+                        <div class="text-2xl">🌟</div>
+                        <div>
+                            <div class="font-semibold text-gray-800 mb-1">
+                                <span data-en="Next Learning Goal">अगला सीखने का लक्ष्य</span>
+                            </div>
+                            <div class="text-sm text-gray-600">
+                                <span data-en="Try the 'History of Numbers' story to explore mathematics concepts.">गणित की अवधारणाओं का अन्वेषण करने के लिए 'संख्याओं का इतिहास' कहानी आजमाएं।</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="script.js"></script>
+</body>
+</html>
